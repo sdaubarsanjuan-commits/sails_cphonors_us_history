@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project SAILS 2026 - Grade 10 Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Sans 3','Segoe UI',sans-serif;background:#fff;color:#3D3D3D}
+#root{min-height:100vh}
+#loading{display:flex;align-items:center;justify-content:center;height:100vh;font-size:18px;color:#2C5F8A}
+</style>
+</head>
+<body>
+<div id="root"><div id="loading">Loading dashboard...</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prop-types@15.8.1/prop-types.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/recharts@2.12.7/umd/Recharts.js"></script>
+
+<script>
+window.onload = function(){
+
+if(typeof React==="undefined"||typeof Recharts==="undefined"){
+  document.getElementById("root").innerHTML="<p style='padding:40px;color:red'>Error: Required libraries failed to load. Please check your internet connection and refresh.</p>";
+  return;
+}
+
+var e=React.createElement;
+var useState=React.useState;
+var Fragment=React.Fragment;
+var ResponsiveContainer=Recharts.ResponsiveContainer;
+var BarChart=Recharts.BarChart;
+var Bar=Recharts.Bar;
+var XAxis=Recharts.XAxis;
+var YAxis=Recharts.YAxis;
+var CartesianGrid=Recharts.CartesianGrid;
+var Tooltip=Recharts.Tooltip;
+var Legend=Recharts.Legend;
+var Cell=Recharts.Cell;
+
+var C={
+  navy:"#1B2A4A",blue:"#2C5F8A",medBlue:"#4A7FB5",lightBlue:"#7BAFD4",palBlue:"#B8D4E8",
+  red:"#B22234",darkRed:"#8B1A2B",lightRed:"#D4626F",paleRed:"#E8A0A8",
+  white:"#FFFFFF",offWhite:"#F5F6FA",
+  g1:"#3D3D3D",g2:"#6B6B6B",g3:"#9E9E9E",g4:"#C8C8C8",g5:"#E8E8E8"
+};
+
+var correctPcts={
+  1:90.7,2:91.4,3:87.1,4:76.4,5:78.6,6:86.4,
+  7:44.3,8:79.3,9:84.3,10:67.1,11:58.6,12:62.9,
+  13:82.1,14:47.9,15:72.9,16:72.1,
+  17:55.7,18:37.1,19:88.6,20:58.6,21:82.9,22:83.6
+};
+
+var sections=[
+  {id:1,title:"Developing a Research Strategy",questions:[1,2,3]},
+  {id:2,title:"Selecting Finding Tools",questions:[4,5,6]},
+  {id:3,title:"Searching",questions:[7,8,9]},
+  {id:4,title:"Using Finding Tool Features",questions:[10,11,12]},
+  {id:5,title:"Retrieving Sources",questions:[13]},
+  {id:6,title:"Evaluating Sources",questions:[14,15,16]},
+  {id:7,title:"Documenting Sources",questions:[17,18,19]},
+  {id:8,title:"Economic, Legal & Social Issues",questions:[20,21,22]}
+];
+
+function sectionAvg(s){
+  var avg=s.questions.reduce(function(sum,q){return sum+correctPcts[q]},0)/s.questions.length;
+  return Math.round(avg*10)/10;
+}
+
+var qSectionMap={};
+sections.forEach(function(s){s.questions.forEach(function(q){qSectionMap[q]=s.title})});
+
+var qShortDesc={
+  1:"Broadening Search Terms",2:"Identifying Primary Sources",3:"Collaboration Benefits",
+  4:"Journal Databases",5:"Research Database Use",6:"Multiple Source Formats",
+  7:"Boolean Operators",8:"Narrowing Search Results",9:"Evaluating Conflicting Info",
+  10:"Advanced Search Features",11:"Search Filters/Limiters",12:"Identifying Least Credible Sources",
+  13:"Finding Scholarly Sources",
+  14:"Detecting Bias",15:"Least Useful Criteria",16:"Verifying Accuracy",
+  17:"Citation Style Variation",18:"Identifying Resource Types",19:"Licensing & Proper Credit",
+  20:"Image Usage Permissions",21:"Plagiarism Rules",22:"Feedback & Revision"
+};
+
+var dist={
+  1:[{label:"Broaden search terms or use synonyms",count:127,pct:90.7,correct:true},{label:"Change topic entirely",count:5,pct:3.6,correct:false},{label:"Use only the few articles found",count:5,pct:3.6,correct:false},{label:"Search for books instead",count:3,pct:2.1,correct:false}],
+  2:[{label:"Primary source",count:128,pct:91.4,correct:true},{label:"Secondary source",count:9,pct:6.4,correct:false},{label:"Data source",count:2,pct:1.4,correct:false},{label:"Tertiary source",count:1,pct:0.7,correct:false}],
+  3:[{label:"Explore viewpoints & deepen understanding",count:122,pct:87.1,correct:true},{label:"Reduce workload / divide tasks",count:9,pct:6.4,correct:false},{label:"Submit one paper together",count:7,pct:5.0,correct:false},{label:"Finish project more quickly",count:2,pct:1.4,correct:false}],
+  4:[{label:"Academic journal databases",count:107,pct:76.4,correct:true},{label:"Newspaper articles",count:13,pct:9.3,correct:false},{label:"Blogs and forums",count:11,pct:7.9,correct:false},{label:"Magazine websites",count:9,pct:6.4,correct:false}],
+  5:[{label:"Specialized research database",count:110,pct:78.6,correct:true},{label:"General search (Google/ChatGPT)",count:14,pct:10.0,correct:false},{label:"Library fiction catalog",count:11,pct:7.9,correct:false},{label:"Browse library shelves",count:5,pct:3.6,correct:false}],
+  6:[{label:"Explore multiple creator formats",count:121,pct:86.4,correct:true},{label:"Ask ChatGPT/Gemini only",count:13,pct:9.3,correct:false},{label:"First Google result",count:3,pct:2.1,correct:false},{label:"Unknown YouTube creator",count:3,pct:2.1,correct:false}],
+  7:[{label:"Color AND Madonna NOT music",count:62,pct:44.3,correct:true},{label:"Color OR meaning in art",count:36,pct:25.7,correct:false},{label:"Famous paintings",count:22,pct:15.7,correct:false},{label:"Art",count:20,pct:14.3,correct:false}],
+  8:[{label:"Add additional search terms",count:111,pct:79.3,correct:true},{label:"Look at all results",count:15,pct:10.7,correct:false},{label:"Remove a search term",count:10,pct:7.1,correct:false},{label:"Select new database",count:4,pct:2.9,correct:false}],
+  9:[{label:"Compare credible sources, all sides",count:118,pct:84.3,correct:true},{label:"Focus on recognized organizations",count:10,pct:7.1,correct:false},{label:"Support existing opinion",count:6,pct:4.3,correct:false},{label:"Use AI summary opinions",count:6,pct:4.3,correct:false}],
+  10:[{label:"Advanced search offers more filters",count:94,pct:67.1,correct:true},{label:"Works same as Google",count:22,pct:15.7,correct:false},{label:"Must complete tutorial first",count:16,pct:11.4,correct:false},{label:"Registration form required",count:8,pct:5.7,correct:false}],
+  11:[{label:"Advanced search",count:82,pct:58.6,correct:true},{label:"Customize settings",count:43,pct:30.7,correct:false},{label:"About",count:8,pct:5.7,correct:false},{label:"Alerts",count:7,pct:5.0,correct:false}],
+  12:[{label:"TikTok opinions (LEAST helpful)",count:88,pct:62.9,correct:true},{label:"Educational site articles",count:30,pct:21.4,correct:false},{label:"Advanced search filters",count:13,pct:9.3,correct:false},{label:"Credible YouTube creators",count:9,pct:6.4,correct:false}],
+  13:[{label:"Research databases / Consensus AI",count:115,pct:82.1,correct:true},{label:"Blogs and ChatGPT",count:14,pct:10.0,correct:false},{label:"Ask friends",count:6,pct:4.3,correct:false},{label:"Ask teacher to assign it",count:5,pct:3.6,correct:false}],
+  14:[{label:"Read & compare with other sources",count:67,pct:47.9,correct:true},{label:"Domain indicates bias",count:35,pct:25.0,correct:false},{label:"Statistics = unbiased",count:26,pct:18.6,correct:false},{label:"Free info is probably biased",count:12,pct:8.6,correct:false}],
+  15:[{label:"Visual appeal (LEAST useful)",count:102,pct:72.9,correct:true},{label:"Authority of creator",count:14,pct:10.0,correct:false},{label:"Author's point of view",count:12,pct:8.6,correct:false},{label:"How up-to-date it is",count:12,pct:8.6,correct:false}],
+  16:[{label:"Verify accuracy of information",count:101,pct:72.1,correct:true},{label:"Find when quotation was written",count:18,pct:12.9,correct:false},{label:"Plan search strategy",count:17,pct:12.1,correct:false},{label:"Write your paper",count:4,pct:2.9,correct:false}],
+  17:[{label:"Vary by academic subject",count:78,pct:55.7,correct:true},{label:"Vary by education level",count:39,pct:27.9,correct:false},{label:"Depend on format",count:12,pct:8.6,correct:false},{label:"All use same style",count:11,pct:7.9,correct:false}],
+  18:[{label:"Magazine/journal article",count:52,pct:37.1,correct:true},{label:"Book chapter",count:38,pct:27.1,correct:false},{label:"Book",count:29,pct:20.7,correct:false},{label:"Government document",count:21,pct:15.0,correct:false}],
+  19:[{label:"Check license & give credit",count:124,pct:88.6,correct:true},{label:"Add name and school",count:9,pct:6.4,correct:false},{label:"Change title & upload as own",count:5,pct:3.6,correct:false},{label:"Share only with friends",count:2,pct:1.4,correct:false}],
+  20:[{label:"Yes, with creator permission",count:82,pct:58.6,correct:true},{label:"No, never legal",count:29,pct:20.7,correct:false},{label:"Yes, all web images are public",count:25,pct:17.9,correct:false},{label:"Yes, if you alter it",count:4,pct:2.9,correct:false}],
+  21:[{label:"Common knowledge (NOT plagiarism)",count:116,pct:82.9,correct:true},{label:"Using others' ideas uncited",count:13,pct:9.3,correct:false},{label:"ChatGPT paragraph, few words changed",count:6,pct:4.3,correct:false},{label:"Turning in another's paper",count:5,pct:3.6,correct:false}],
+  22:[{label:"Reflect on feedback & revise",count:117,pct:83.6,correct:true},{label:"Add external links",count:11,pct:7.9,correct:false},{label:"Keep site as is",count:8,pct:5.7,correct:false},{label:"Scrap and start over",count:4,pct:2.9,correct:false}]
+};
+
+function Tip(props){
+  if(!props.active||!props.payload||!props.payload.length) return null;
+  var d=props.payload[0].payload;
+  return e("div",{style:{background:C.white,border:"1px solid "+C.g4,borderRadius:6,padding:"10px 14px",boxShadow:"0 2px 8px rgba(0,0,0,0.12)",fontSize:13,maxWidth:300}},
+    e("p",{style:{margin:0,fontWeight:700,color:C.navy}},d.fullName||d.name),
+    props.payload.map(function(p,i){return e("p",{key:i,style:{margin:"4px 0 0",color:p.color||C.g1}},p.name+": "+p.value+"%")})
+  );
+}
+
+function SectionHorizontalChart(){
+  var data=sections.map(function(s){return{name:s.title,fullName:s.title,avg:sectionAvg(s)}}).reverse();
+  return e("div",{style:{background:C.white,borderRadius:10,padding:"24px 20px",border:"1px solid "+C.g5,marginBottom:28}},
+    e("h2",{style:{margin:"0 0 4px",fontSize:20,color:C.navy,fontFamily:"'Merriweather',Georgia,serif"}},"Performance by Section"),
+    e("p",{style:{margin:"0 0 20px",fontSize:13,color:C.g2}},"Average % correct per section \u00b7 n = 140 students"),
+    e(ResponsiveContainer,{width:"100%",height:400},
+      e(BarChart,{data:data,layout:"vertical",margin:{top:5,right:55,left:10,bottom:25}},
+        e(CartesianGrid,{strokeDasharray:"3 3",stroke:C.g5,horizontal:false}),
+        e(XAxis,{type:"number",domain:[0,100],tick:{fontSize:12,fill:C.g1},label:{value:"% Correct",position:"insideBottom",offset:-12,style:{fontSize:13,fill:C.navy,fontWeight:600}}}),
+        e(YAxis,{type:"category",dataKey:"name",width:240,tick:{fontSize:12,fill:C.g1}}),
+        e(Tooltip,{content:Tip}),
+        e(Bar,{dataKey:"avg",radius:[0,4,4,0],barSize:30,name:"% Correct",label:{position:"right",fontSize:13,fill:C.navy,fontWeight:700,formatter:function(v){return v+"%"}}},
+          data.map(function(d,i){return e(Cell,{key:i,fill:d.avg>=80?C.navy:d.avg>=60?C.blue:C.red})})
+        )
+      )
+    ),
+    e("div",{style:{display:"flex",gap:20,justifyContent:"center",marginTop:8,fontSize:12}},
+      e("span",{style:{display:"flex",alignItems:"center",gap:5}},e("span",{style:{width:12,height:12,borderRadius:2,background:C.navy,display:"inline-block"}})," 80%+ Strong"),
+      e("span",{style:{display:"flex",alignItems:"center",gap:5}},e("span",{style:{width:12,height:12,borderRadius:2,background:C.blue,display:"inline-block"}})," 60-79% Developing"),
+      e("span",{style:{display:"flex",alignItems:"center",gap:5}},e("span",{style:{width:12,height:12,borderRadius:2,background:C.red,display:"inline-block"}})," Below 60% Needs Focus")
+    )
+  );
+}
+
+function SectionDetailChart(props){
+  var section=props.section;
+  var avg=sectionAvg(section);
+  var data=section.questions.map(function(q){return{name:"Q"+q,"% Correct":correctPcts[q],"% Incorrect":Math.round((100-correctPcts[q])*10)/10}});
+  var qLen=section.questions.length;
+
+  function detailTip(tp){
+    if(!tp.active||!tp.payload||!tp.payload.length) return null;
+    return e("div",{style:{background:C.white,border:"1px solid "+C.g4,borderRadius:6,padding:"10px 14px",boxShadow:"0 2px 8px rgba(0,0,0,0.12)",fontSize:13}},
+      e("p",{style:{margin:0,fontWeight:600,color:C.navy}},tp.label),
+      tp.payload.map(function(p,i){return e("p",{key:i,style:{margin:"4px 0 0",color:p.color}},p.name+": "+p.value+"%")})
+    );
+  }
+
+  return e("div",{style:{background:C.white,borderRadius:10,padding:"24px 20px",border:"1px solid "+C.g5,marginBottom:24}},
+    e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"baseline",flexWrap:"wrap",marginBottom:4}},
+      e("h3",{style:{margin:0,fontSize:17,color:C.navy,fontFamily:"'Merriweather',Georgia,serif"}},"Section "+section.id+": "+section.title),
+      e("span",{style:{fontSize:13,fontWeight:700,padding:"3px 10px",borderRadius:12,background:avg>=80?"#E8F0E8":avg>=60?"#E8ECF4":"#F4E8E8",color:avg>=80?"#2D6A2D":avg>=60?C.navy:C.darkRed}},"Section Avg: "+avg+"%")
+    ),
+    e("p",{style:{margin:"0 0 16px",fontSize:13,color:C.g2}},
+      (qLen===1?"Question "+section.questions[0]:"Questions "+section.questions[0]+"-"+section.questions[qLen-1])+" | Correct vs. Incorrect"
+    ),
+    e(ResponsiveContainer,{width:"100%",height:qLen===1?220:280},
+      e(BarChart,{data:data,margin:{top:10,right:20,left:10,bottom:50},barSize:qLen===1?60:44},
+        e(CartesianGrid,{strokeDasharray:"3 3",stroke:C.g5}),
+        e(XAxis,{dataKey:"name",tick:{fontSize:12,fill:C.g1},label:{value:"Question",position:"insideBottom",offset:-35,style:{fontSize:13,fill:C.navy,fontWeight:600}}}),
+        e(YAxis,{domain:[0,100],tick:{fontSize:12,fill:C.g1},label:{value:"% of Students",angle:-90,position:"insideLeft",offset:5,style:{fontSize:13,fill:C.navy,fontWeight:600,textAnchor:"middle"}}}),
+        e(Tooltip,{content:detailTip}),
+        e(Legend,{verticalAlign:"top",align:"right",wrapperStyle:{fontSize:12,paddingBottom:8}}),
+        e(Bar,{dataKey:"% Correct",stackId:"a",fill:C.navy}),
+        e(Bar,{dataKey:"% Incorrect",stackId:"a",fill:C.paleRed,radius:[4,4,0,0]})
+      )
+    ),
+    section.questions.map(function(q){
+      return e("div",{key:q,style:{marginTop:16,padding:"12px 14px",background:C.offWhite,borderRadius:8}},
+        e("p",{style:{margin:"0 0 8px",fontSize:13,fontWeight:600,color:C.navy}},"Q"+q+": "+qShortDesc[q]+" - Answer Distribution"),
+        dist[q].map(function(opt,oi){
+          return e("div",{key:oi,style:{marginBottom:6}},
+            e("div",{style:{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:2}},
+              e("span",{style:{color:opt.correct?C.navy:C.g2,fontWeight:opt.correct?700:400,maxWidth:"75%",lineHeight:1.3}},(opt.correct?"\u2713 ":"")+opt.label),
+              e("span",{style:{color:opt.correct?C.navy:C.g2,fontWeight:opt.correct?700:400,whiteSpace:"nowrap"}},opt.count+" ("+opt.pct+"%)")
+            ),
+            e("div",{style:{height:10,background:C.g5,borderRadius:5,overflow:"hidden"}},
+              e("div",{style:{height:"100%",width:opt.pct+"%",background:opt.correct?C.navy:oi===1?C.red:oi===2?C.g3:C.palBlue,borderRadius:5}})
+            )
+          );
+        })
+      );
+    })
+  );
+}
+
+function SAILSDashboard(){
+  var tabState=useState("overview");
+  var activeTab=tabState[0];
+  var setActiveTab=tabState[1];
+
+  var overallAvg=Math.round(Object.values(correctPcts).reduce(function(a,b){return a+b},0)/22*10)/10;
+  var sorted=Object.entries(correctPcts).sort(function(a,b){return b[1]-a[1]});
+  var top5=sorted.slice(0,5);
+  var bottom5=sorted.slice(-5).reverse();
+
+  var tabs=[{key:"overview",label:"Overview"}].concat(
+    sections.map(function(s){return{key:"s"+s.id,label:"S"+s.id}})
+  );
+
+  function makeStatCard(stat,i){
+    return e("div",{key:i,style:{background:C.white,borderRadius:8,padding:"16px 14px",border:"1px solid "+C.g5,borderLeft:"4px solid "+stat.accent}},
+      e("p",{style:{margin:0,fontSize:11,color:C.g2,textTransform:"uppercase",letterSpacing:0.5}},stat.label),
+      e("p",{style:{margin:"4px 0 2px",fontSize:22,fontWeight:700,color:C.navy}},stat.value),
+      e("p",{style:{margin:0,fontSize:12,color:C.g3}},stat.sub)
+    );
+  }
+
+  function makeRankItem(q,pct,color){
+    return e("div",{key:q,style:{marginBottom:14}},
+      e("div",{style:{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:2}},
+        e("span",{style:{fontWeight:700,color:color}},"Q"+q+": "+qShortDesc[q]),
+        e("span",{style:{fontWeight:700,color:color}},pct+"%")
+      ),
+      e("div",{style:{fontSize:11,color:C.g3,marginBottom:4,fontStyle:"italic"}},qSectionMap[q]),
+      e("div",{style:{height:10,background:C.g5,borderRadius:5,overflow:"hidden"}},
+        e("div",{style:{width:pct+"%",height:"100%",background:color,borderRadius:5}})
+      )
+    );
+  }
+
+  return e("div",{style:{background:C.white,minHeight:"100vh",fontFamily:"'Source Sans 3','Segoe UI',sans-serif",color:C.g1}},
+    e("div",{style:{background:"linear-gradient(135deg,"+C.navy+" 0%,"+C.blue+" 100%)",padding:"28px 24px 22px",borderBottom:"4px solid "+C.red}},
+      e("h1",{style:{margin:0,color:C.white,fontSize:24,fontFamily:"'Merriweather',Georgia,serif",fontWeight:700}},"Project SAILS 2026 - Grade 10 Assessment"),
+      e("p",{style:{margin:"6px 0 0",color:C.palBlue,fontSize:14}},"Information Literacy Assessment | CP and Honors U.S. History Courses | 140 Student Responses")
+    ),
+    e("div",{style:{display:"flex",flexWrap:"wrap",borderBottom:"2px solid "+C.g5,padding:"0 20px",background:C.offWhite}},
+      tabs.map(function(tab){
+        return e("button",{key:tab.key,onClick:function(){setActiveTab(tab.key)},style:{
+          padding:"10px 14px",border:"none",
+          borderBottom:activeTab===tab.key?"3px solid "+C.red:"3px solid transparent",
+          background:"transparent",color:activeTab===tab.key?C.navy:C.g2,
+          fontWeight:activeTab===tab.key?700:400,fontSize:13,cursor:"pointer",
+          whiteSpace:"nowrap",fontFamily:"'Source Sans 3','Segoe UI',sans-serif"
+        }},tab.label);
+      })
+    ),
+    e("div",{style:{padding:"24px 20px",maxWidth:920,margin:"0 auto"}},
+      activeTab==="overview"&&e(Fragment,null,
+        e("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:14,marginBottom:28}},
+          [{label:"Total Responses",value:"140",sub:"students",accent:C.navy},
+           {label:"Overall Average",value:overallAvg+"%",sub:"correct",accent:C.navy},
+           {label:"Strongest Question",value:"Q2 - 91.4%",sub:"Developing a Research Strategy",accent:C.blue},
+           {label:"Weakest Question",value:"Q18 - 37.1%",sub:"Documenting Sources",accent:C.red}
+          ].map(makeStatCard)
+        ),
+        e(SectionHorizontalChart,null),
+        e("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,marginBottom:28}},
+          e("div",{style:{background:C.white,borderRadius:10,padding:"20px 18px",border:"1px solid "+C.g5}},
+            e("h3",{style:{margin:"0 0 16px",fontSize:15,color:C.navy,fontFamily:"'Merriweather',Georgia,serif"}},"Top 5 Questions"),
+            top5.map(function(arr){return makeRankItem(arr[0],arr[1],C.navy)})
+          ),
+          e("div",{style:{background:C.white,borderRadius:10,padding:"20px 18px",border:"1px solid "+C.g5}},
+            e("h3",{style:{margin:"0 0 16px",fontSize:15,color:C.red,fontFamily:"'Merriweather',Georgia,serif"}},"Bottom 5 Questions"),
+            bottom5.map(function(arr){return makeRankItem(arr[0],arr[1],C.red)})
+          )
+        ),
+        e("div",{style:{background:C.white,borderRadius:10,padding:"24px 20px",border:"1px solid "+C.g5}},
+          e("h2",{style:{margin:"0 0 4px",fontSize:20,color:C.navy,fontFamily:"'Merriweather',Georgia,serif"}},"All Questions - % Correct"),
+          e("p",{style:{margin:"0 0 16px",fontSize:13,color:C.g2}},"Individual question performance across all 22 items"),
+          e(ResponsiveContainer,{width:"100%",height:360},
+            e(BarChart,{data:Object.entries(correctPcts).map(function(arr){return{name:"Q"+arr[0],pct:arr[1]}}),margin:{top:10,right:10,left:10,bottom:30}},
+              e(CartesianGrid,{strokeDasharray:"3 3",stroke:C.g5}),
+              e(XAxis,{dataKey:"name",tick:{fontSize:11,fill:C.g1},label:{value:"Question Number",position:"insideBottom",offset:-18,style:{fontSize:13,fill:C.navy,fontWeight:600}}}),
+              e(YAxis,{domain:[0,100],tick:{fontSize:12,fill:C.g1},label:{value:"% Correct",angle:-90,position:"insideLeft",offset:5,style:{fontSize:13,fill:C.navy,fontWeight:600,textAnchor:"middle"}}}),
+              e(Tooltip,{content:Tip}),
+              e(Bar,{dataKey:"pct",radius:[3,3,0,0],name:"% Correct"},
+                Object.entries(correctPcts).map(function(arr,i){return e(Cell,{key:i,fill:arr[1]>=80?C.navy:arr[1]>=60?C.blue:C.red})})
+              )
+            )
+          )
+        )
+      ),
+      sections.map(function(s){
+        return activeTab===("s"+s.id)?e(SectionDetailChart,{key:s.id,section:s}):null;
+      })
+    )
+  );
+}
+
+ReactDOM.render(e(SAILSDashboard,null),document.getElementById("root"));
+
+};
+</script>
+</body>
+</html>
